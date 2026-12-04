@@ -8,6 +8,7 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 ## [No publicado]
 
 ### Agregado
+- Se agregó el accesorio "Gorro de Navidad" (`santahat`, `ui/src/assets/props/santahat.svg`) para el fantasma por defecto, seleccionable en la galería junto a los demás, y el gesto de paseo "ponerse el gorro de Navidad" (~5 s), cuatro veces más probable del 1 de diciembre al 6 de enero.
 - Se agregó el paseo autónomo del fantasma (`ui/src/useRoaming.ts`): cada cierto tiempo, con variación de ±30 %, camina a un punto aleatorio de su pantalla cuando no hay bubble, panel, galería ni menú abiertos, y se detiene si alguno aparece. De noche (23:00-07:00) el intervalo se multiplica por 4 y respeta Reducir movimiento.
 - Se agregaron gestos al llegar (`ui/src/roamGestures.ts`): gafas, mirar alrededor, café, gorro y cabezada nocturna, solo con el fantasma por defecto y sin pisar un accesorio ya elegido.
 - Se agregaron en Ajustes el interruptor "Paseo autónomo" y el campo "Paseo cada (segundos)" (10 a 3600, por defecto 120, apagado de inicio), guardados en la configuración del backend junto al intervalo de descansos (`roamEnabled`, `roamEverySec`, ruta `POST /reminders/config`), con textos en español e inglés.

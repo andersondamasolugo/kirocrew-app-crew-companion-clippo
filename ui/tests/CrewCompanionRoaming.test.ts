@@ -7,6 +7,8 @@ import {
   ARRIVAL_GESTURE_CHANCE,
   ROAM_GESTURES,
   eligibleGestures,
+  gestureWeight,
+  isChristmasSeason,
   pickGesture,
 } from '../src/roamGestures'
 import {
@@ -28,7 +30,8 @@ const seq = (...values: number[]) => {
 }
 
 describe('roam gestures', () => {
-  const base = { night: false, isDefaultPack: true, hasSavedProp: false }
+  // A date outside the Christmas season, so every weight is 1 unless a test says otherwise.
+  const base = { night: false, isDefaultPack: true, hasSavedProp: false, date: new Date(2026, 6, 15) }
 
   it('does nothing on a custom pack', () => {
     expect(eligibleGestures({ ...base, isDefaultPack: false })).toEqual([])
@@ -60,6 +63,53 @@ describe('roam gestures', () => {
     expect(hold.sunglasses).toBe(4_000)
     expect(hold.coffee).toBe(5_000)
     expect(hold.partyhat).toBe(5_000)
+  })
+})
+
+describe('the Santa hat gesture', () => {
+  const santa = ROAM_GESTURES.find((g) => g.id === 'santahat')!
+  const look = ROAM_GESTURES.find((g) => g.id === 'look')!
+
+  it('wears the Santa hat for about five seconds', () => {
+    expect(santa.prop).toBe('santahat')
+    expect(santa.holdMs).toBe(5_000)
+  })
+
+  it('treats 1 December to 6 January as the Christmas season', () => {
+    expect(isChristmasSeason(new Date(2026, 10, 30))).toBe(false)
+    expect(isChristmasSeason(new Date(2026, 11, 1))).toBe(true)
+    expect(isChristmasSeason(new Date(2026, 11, 31))).toBe(true)
+    expect(isChristmasSeason(new Date(2027, 0, 6))).toBe(true)
+    expect(isChristmasSeason(new Date(2027, 0, 7))).toBe(false)
+  })
+
+  it('weighs more in the season and normal otherwise; other gestures never change', () => {
+    expect(gestureWeight(santa, new Date(2026, 11, 24))).toBeGreaterThan(1)
+    expect(gestureWeight(santa, new Date(2026, 6, 15))).toBe(1)
+    expect(gestureWeight(look, new Date(2026, 11, 24))).toBe(1)
+  })
+
+  it('is picked more often in December than in July for the same random draws', () => {
+    const pool = { night: false, isDefaultPack: true, hasSavedProp: false }
+    const count = (date: Date) => {
+      let n = 0
+      for (let i = 0; i < 1000; i++) {
+        const r = (i + 0.5) / 1000
+        if (pickGesture({ ...pool, date, rand: seq(0, r) })?.id === 'santahat') n++
+      }
+      return n
+    }
+    const july = count(new Date(2026, 6, 15))
+    const december = count(new Date(2026, 11, 15))
+    expect(july).toBe(200) // 1 of 5 equal weights
+    expect(december).toBeGreaterThan(july * 2)
+  })
+
+  it('is skipped when the user already wears a prop, and on custom packs', () => {
+    const date = new Date(2026, 11, 24)
+    const withProp = eligibleGestures({ night: false, isDefaultPack: true, hasSavedProp: true })
+    expect(withProp.map((g) => g.id)).not.toContain('santahat')
+    expect(pickGesture({ night: false, isDefaultPack: false, hasSavedProp: false, date, rand: () => 0 })).toBeNull()
   })
 })
 
