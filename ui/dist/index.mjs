@@ -1,7 +1,7 @@
-import { A as setTransport, C as REMINDERS_PATH, D as STATS_PATH, M as i18nT, O as WINDOW_PATH, T as REQUEST_ACCESSIBILITY_PATH, _ as NOTIFICATIONS_PATH, f as DISABLE_PATH, g as NOTIFICATIONS_INTEREST_PATH, h as NOTIFICATIONS_CONFIG_PATH, j as currentLocale, k as appFetch, l as BREAK_PRESETS, m as NOTIFICATIONS_CLEAR_PATH, p as ENABLE_PATH, v as OPEN_SETTINGS_PATH, x as POLL_MS } from "./chunks/constants-93N_XRfZ.mjs";
+import { A as setTransport, C as REMINDERS_PATH, D as STATS_PATH, M as i18nT, O as WINDOW_PATH, T as REQUEST_ACCESSIBILITY_PATH, _ as NOTIFICATIONS_PATH, f as DISABLE_PATH, g as NOTIFICATIONS_INTEREST_PATH, h as NOTIFICATIONS_CONFIG_PATH, j as currentLocale, k as appFetch, l as BREAK_PRESETS, m as NOTIFICATIONS_CLEAR_PATH, p as ENABLE_PATH, v as OPEN_SETTINGS_PATH, x as POLL_MS } from "./chunks/constants-BNC0weMl.mjs";
 import { n as errorText, r as NumberField, t as Select } from "./chunks/Select-wfcWUwcu.mjs";
 import { t as ROAM_MAX_SEC } from "./chunks/useRoaming-BdfCCw2j.mjs";
-import { a as labelFor, c as sortedReminders, i as clampBreakMins, n as RadioChipGroup, o as localMidnight, r as radioChip, s as repeatLabel, t as parseReminder } from "./chunks/reminderParse-g9Liwdnt.mjs";
+import { a as labelFor, c as sortedReminders, i as clampBreakMins, n as RadioChipGroup, o as localMidnight, r as radioChip, s as repeatLabel, t as parseReminder } from "./chunks/reminderParse-oUJxJdKm.mjs";
 import { a as fmtWeekday } from "./chunks/format-B9AOzdKC.mjs";
 import { useAppApi, useImeGuard, useLanguageGeneration } from "@kirocrew/app-sdk";
 import * as React$1 from "react";
@@ -470,7 +470,7 @@ function NotificationsSection() {
 				children: i18nT("apps.crewCompanion.notifications.empty")
 			}) : data.apps.map((a) => /* @__PURE__ */ jsx(ToggleRow, {
 				label: a.app,
-				hint: i18nT("apps.crewCompanion.notifications.row_hint", {
+				hint: a.preset && a.count === 0 ? i18nT("apps.crewCompanion.notifications.preset_hint") : i18nT("apps.crewCompanion.notifications.row_hint", {
 					count: a.plus ? `${a.count}+` : a.count,
 					time: whenText(a.lastChange)
 				}),
