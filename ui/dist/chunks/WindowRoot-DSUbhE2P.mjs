@@ -1,4 +1,4 @@
-import { C as appFetch, E as i18nT, a as APPEARANCE_DETAIL_PATH, c as APPEARANCE_SAVE_PATH, d as CONFIG_PATH, i as APPEARANCE_DELETE_PATH, n as APPEARANCES_PATH, o as APPEARANCE_EXPORT_PATH, r as APPEARANCE_COLOURS_PATH, s as APPEARANCE_IMPORT_PATH, v as REMINDERS_PATH, w as setTransport, y as REMOVE_PATH } from "./constants-De1Fjrra.mjs";
+import { A as setTransport, C as REMINDERS_PATH, M as i18nT, a as APPEARANCE_DETAIL_PATH, c as APPEARANCE_SAVE_PATH, d as CONFIG_PATH, i as APPEARANCE_DELETE_PATH, k as appFetch, n as APPEARANCES_PATH, o as APPEARANCE_EXPORT_PATH, r as APPEARANCE_COLOURS_PATH, s as APPEARANCE_IMPORT_PATH, w as REMOVE_PATH } from "./constants-BqRaQz7l.mjs";
 import { useAppApi, useLanguageGeneration } from "@kirocrew/app-sdk";
 import React, { useEffect, useRef, useState } from "react";
 import { jsx } from "react/jsx-runtime";
@@ -10438,7 +10438,7 @@ var petBridge = {
 		};
 	},
 	async petdexFetch(input) {
-		return await postForJson("/api/apps/crew-companion/petdex/fetch", { input }) ?? {
+		return await postForJson("/api/apps/crew-companion-clippo/petdex/fetch", { input }) ?? {
 			ok: false,
 			error: "PetDex import failed"
 		};
@@ -10686,7 +10686,7 @@ var petBridge = {
 	contextMenuAction(action) {
 		if (action === "quit") {
 			(async () => {
-				if (await appFetch("/api/apps/crew-companion/disable", {
+				if (await appFetch("/api/apps/crew-companion-clippo/disable", {
 					method: "POST",
 					credentials: "same-origin",
 					headers: { "Content-Type": "application/json" },
@@ -11227,7 +11227,7 @@ function createCompanionShell(bridge) {
 * The root every desktop window of the companion mounts under.
 *
 * The desktop shell opens each window this app declares on the dashboard's own
-* `/popout/desktop/crew-companion/<window>` document and mounts the declared
+* `/popout/desktop/crew-companion-clippo/<window>` document and mounts the declared
 * entry module there through the dashboard's app host. This root does what each
 * of the built-in's standalone page entries did before its first render:
 *
