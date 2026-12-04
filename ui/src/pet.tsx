@@ -45,6 +45,7 @@ import { useMood } from './useMood'
 import { useEdgeHide } from './useEdgeHide'
 import { useWalking } from './useWalking'
 import { useIdleFidget } from './useIdleFidget'
+import { useRoaming, roamSettingsFromConfig } from './useRoaming' // local-fork
 import { normaliseCustomRandomNames, useRandomClips } from './useRandomClips'
 import { activeAnimFor, CELEBRATE_MS, CELEBRATE_PROP_HOLD_MS, type PetAnim } from './petAnim'
 
@@ -1099,7 +1100,8 @@ export function Companion() {
     if (isActiveRef.current) petBridge.savePosition?.(finalPos.x, finalPos.y)
   }, [setHideEdge, setIsPeeking])
 
-  const { isWalking, walkDir, walkTilt, cancelWalk, walkPath } =
+  // local-fork: walkTo is also needed by useRoaming.
+  const { isWalking, walkDir, walkTilt, cancelWalk, walkPath, walkTo } =
     useWalking(pos, setPos, handleWalkEnd, setIsPeeking, setHideEdge)
 
   /**
@@ -1190,6 +1192,25 @@ export function Companion() {
     walkPath,
     showIdle: showIdleClip,
     playClip: playExtraClip,
+  })
+
+  // local-fork: autonomous roaming (off by default; see useRoaming.ts).
+  const roamQuiet = () =>
+    isActiveRef.current && !dragging.current && menuAt === null && bubble === null &&
+    !panelOpen && !galleryOpenRef.current
+  useRoaming({
+    isWalking,
+    readSettings: async () => roamSettingsFromConfig(await petBridge.getCrewCompanionConfig?.()),
+    canStart: () => settled && roamQuiet(),
+    keepGoing: roamQuiet,
+    getPos: () => pos,
+    walkTo,
+    cancelWalk,
+    setMood,
+    playFidget,
+    setCelebrateProp,
+    getIsDefaultPack: () => isDefaultPack,
+    getSavedProp: () => savedProp,
   })
 
   // Report the companion's and bubble's hitboxes to the main process; it polls the
