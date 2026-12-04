@@ -37,9 +37,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
-logger = logging.getLogger("kirocrew.app.crew-companion")
+logger = logging.getLogger("kirocrew.app.crew-companion-clippo")
 
-APP_NAME = "crew-companion"
+APP_NAME = "crew-companion-clippo"  # local-fork
 
 #: The gateway's public backend SDK, the only gateway module this app names.
 BACKEND_SDK = "kiro_crew.apps.backend_sdk"
@@ -80,7 +80,7 @@ def _sdk(name: str) -> Any | None:
 class Route:
     """One ``hooks.routes`` record, accepted structurally by the gateway.
 
-    ``path`` is relative to ``/api/apps/crew-companion``; ``handler`` is
+    ``path`` is relative to ``/api/apps/crew-companion-clippo``; ``handler`` is
     ``async (request, ctx) -> response``.
     """
 

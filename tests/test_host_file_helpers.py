@@ -56,7 +56,7 @@ def test_an_owner_only_lockdown_that_fails_does_not_stop_the_save(fake_host, tmp
         raise PermissionError("no SID")
 
     fake_host.provide("restrict_to_owner", refuse)
-    with caplog.at_level("WARNING", logger="kirocrew.app.crew-companion"):
+    with caplog.at_level("WARNING", logger="kirocrew.app.crew-companion-clippo"):
         _host.restrict_file_to_owner_soft(tmp_path / "a.tmp")
     assert "could not make the store owner-only" in caplog.text
 

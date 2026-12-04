@@ -994,7 +994,7 @@ export const petBridge: PetBridge = {
       // visible (better than vanishing with nothing actually turned off), and the
       // reconcile loop remains the backstop.
       void (async () => {
-        const ok = await appFetch('/api/apps/crew-companion/disable', {
+        const ok = await appFetch('/api/apps/crew-companion-clippo/disable', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },

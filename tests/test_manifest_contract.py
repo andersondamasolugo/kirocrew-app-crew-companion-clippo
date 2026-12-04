@@ -216,9 +216,20 @@ class TestTheManifest(unittest.TestCase):
 
     def test_what_adoption_compares_is_the_builtins(self) -> None:
         manifest, builtin = _manifest(), _builtin()
-        for key in ("name", "author", "permissions", "defaultEnabled", "platform", "tags"):
+        # local-fork: this app is renamed, so its name and the paths and event derived
+        # from it differ from the built-in's; everything else is still the built-in's.
+        for key in ("author", "defaultEnabled", "platform", "tags"):
             with self.subTest(field=key):
                 self.assertEqual(manifest[key], builtin[key])
+        self.assertEqual(manifest["name"], "crew-companion-clippo")
+        self.assertEqual(
+            manifest["permissions"],
+            {
+                **builtin["permissions"],
+                "api": ["/api/apps/crew-companion-clippo", "/api/apps/crew-companion-clippo/*"],
+                "events": ["crew-companion-clippo:fire"],
+            },
+        )
 
     def test_the_license_is_the_repositorys(self) -> None:
         """The code is Kiro Crew's, which is Apache-2.0; the built-in's manifest said MIT."""
@@ -227,8 +238,9 @@ class TestTheManifest(unittest.TestCase):
 
     def test_the_version_is_the_builtins_until_a_release_here(self) -> None:
         def parts(version: str) -> tuple[int, ...]:
-            self.assertRegex(version, r"^\d+\.\d+\.\d+$")
-            return tuple(int(p) for p in version.split("."))
+            # local-fork: allows a `-clippo.N` pre-release suffix on the release triple
+            self.assertRegex(version, r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
+            return tuple(int(p) for p in version.split("-")[0].split("."))
 
         self.assertGreaterEqual(parts(_manifest()["version"]), parts(_builtin()["version"]))
 
@@ -248,7 +260,10 @@ class TestTheManifest(unittest.TestCase):
     def test_the_page_carries_no_glyph_of_its_own(self) -> None:
         """The legacy route and sidebar glyph come from Kiro Crew's pin, not from here."""
         pages = _manifest()["ui"]["pages"]
-        self.assertEqual(pages, [{"route": "/apps/crew-companion", "label": "Crew Companion"}])
+        # local-fork: renamed app
+        self.assertEqual(
+            pages, [{"route": "/apps/crew-companion-clippo", "label": "Crew Companion Clippo"}]
+        )
 
     def test_the_backend_hooks_are_the_builtins(self) -> None:
         hooks = _manifest()["backend"]["hooks"]
@@ -266,7 +281,8 @@ class TestTheManifest(unittest.TestCase):
             for p in sorted((APP_ROOT / "ui" / "i18n").glob("*.json"))
         }
         english = catalogs.pop("en")
-        for key in ("displayName", "description", "highlights", "useCases", "configuration"):
+        # local-fork: displayName is this fork's own ("Crew Companion Clippo"), checked below.
+        for key in ("description", "highlights", "useCases", "configuration"):
             with self.subTest(field=key):
                 self.assertEqual(manifest[key], builtin[key])
         self.assertEqual(manifest["displayName"], english["display_name"])

@@ -16,4 +16,6 @@ y este proyecto adhiere a [Versionamiento Semántico](https://semver.org/lang/es
 - Se agregó la comprobación de permisos de Accesibilidad y Acceso total al disco (`backend/permissions.py`), con aviso en el panel, diálogo nativo de macOS para Accesibilidad y enlace a Ajustes del Sistema; rutas nuevas `GET /notifications` (el título y cuerpo solo se entregan al propietario), `POST /notifications/interest|clear|config`, `POST /permissions/request-accessibility` y `POST /permissions/open-settings` (abre Ajustes con una lista fija de destinos).
 
 ### Cambiado
+- Se renombró la app a `crew-companion-clippo` (nombre "Crew Companion Clippo", versión `1.0.2-clippo.1`) para poder instalarla junto a Crew Companion: ruta de la página `/apps/crew-companion-clippo`, rutas de API `/api/apps/crew-companion-clippo`, evento `crew-companion-clippo:fire` y archivo de datos `crew-companion-clippo-reminders.json`. Se adaptaron las pruebas del manifiesto.
+- Se agregó `node_modules/` a `.gitignore`.
 - Se actualizaron las pruebas existentes de `SettingsSection` y de la página para contar el interruptor de paseo autónomo, y `tests/test_routes.py` para incluir las rutas nuevas.

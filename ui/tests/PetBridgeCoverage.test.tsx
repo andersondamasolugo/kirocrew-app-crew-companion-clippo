@@ -819,7 +819,7 @@ describe('contextMenuAction', () => {
     const bridge = stubPreload()
     petBridge.contextMenuAction!('quit')
     await new Promise((r) => setTimeout(r, 0))
-    expect(calls[0].url).toBe('/api/apps/crew-companion/disable')
+    expect(calls[0].url).toBe('/api/apps/crew-companion-clippo/disable')
     expect(calls[0].method).toBe('POST')
     // Disabling is a gateway call, not a window-level one.
     expect(bridge.contextMenuAction).not.toHaveBeenCalled()

@@ -166,13 +166,13 @@
       "manifest": {
         "configuration_1": "Verwende Kiro Crew Desktop, aktiviere die App und stelle auf ihrer Seite Pausenintervall und Abschlussbenachrichtigungen ein; Avatare wählst du in der Gallery des Begleiters.",
         "description": "Ein Desktop-Begleiter für Kiro Crew, der dir hilft, dein Tempo zu halten: Er erinnert dich an Pausen, verwaltet die Erinnerungen, die du in normaler Sprache setzt, und führt eine kurze Atemübung durch, wenn du abschalten musst. Außerdem sagt er dir, wenn eine Sitzung endet, fehlschlägt oder deine Zustimmung braucht.",
-        "display_name": "Crew Companion",
+        "display_name": "Crew Companion Clippo",
         "highlight_1": "Sanfte Pausenhinweise — trinken, strecken, wegschauen — in einem Intervall, das du wählst",
         "highlight_2": "Erinnerungen, die du in normaler Sprache setzt, etwa „in 20 Minuten Wasser trinken“",
         "highlight_3": "Eine kurze Atemübung zum Abschalten, wenn du sie brauchst",
         "highlight_4": "Sagt dir, wenn eine Sitzung endet, fehlschlägt oder deine Zustimmung braucht",
         "highlight_5": "Schwebt auf deinem Desktop, mit austauschbarem Avatar",
-        "page_label": "Crew Companion",
+        "page_label": "Crew Companion Clippo",
         "use_case_1": "Nutze einen Desktop-Begleiter für Pausenhinweise, verständliche Erinnerungen, Atemübungen und Sitzungsbenachrichtigungen."
       },
       "memories": {

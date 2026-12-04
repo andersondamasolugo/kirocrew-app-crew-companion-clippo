@@ -16,7 +16,7 @@ vi.mock('../src/pet', () => ({ Companion: () => <div data-testid="companion" /> 
 
 function installBridge(window: string, kind: string, level = 2) {
   const bridge = {
-    level, app: 'crew-companion', window, kind,
+    level, app: 'crew-companion-clippo', window, kind,
     ready: vi.fn(), close: vi.fn(), open: vi.fn(), setHitRegions: vi.fn(), setFocusable: vi.fn(),
     onShortcut: () => () => {},
     send: vi.fn(), broadcast: vi.fn(), closeAll: vi.fn(),

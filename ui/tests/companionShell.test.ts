@@ -33,7 +33,7 @@ function fakeShell() {
       bridge: undefined as unknown as DesktopWindowBridge,
     }
     w.bridge = {
-      level, app: 'crew-companion', window: id, kind,
+      level, app: 'crew-companion-clippo', window: id, kind,
       ready: vi.fn(), close: vi.fn(), open: vi.fn(), setHitRegions: vi.fn(), setFocusable: vi.fn(),
       onShortcut: () => () => {},
       closeAll: vi.fn(),

@@ -22,7 +22,7 @@ from backend import store as store_mod
 from backend.reminders import to_iso
 from backend.store import CompanionStore
 
-_NAME = "crew-companion-reminders.json"
+_NAME = "crew-companion-clippo-reminders.json"
 _FIXED_NOW = datetime(2026, 7, 31, 14, 0, 0)
 
 

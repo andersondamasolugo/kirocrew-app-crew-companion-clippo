@@ -2,7 +2,7 @@
  * The root every desktop window of the companion mounts under.
  *
  * The desktop shell opens each window this app declares on the dashboard's own
- * `/popout/desktop/crew-companion/<window>` document and mounts the declared
+ * `/popout/desktop/crew-companion-clippo/<window>` document and mounts the declared
  * entry module there through the dashboard's app host. This root does what each
  * of the built-in's standalone page entries did before its first render:
  *

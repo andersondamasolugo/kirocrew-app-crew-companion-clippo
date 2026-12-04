@@ -86,7 +86,7 @@ async def on_startup(ctx: Any) -> None:
         # No payload: this is a doorbell, not the delivery. The overlay drains
         # /pending itself, which keeps ONE ordering authority (the cursor) instead of
         # a pushed copy that could arrive out of order or duplicate what it polls.
-        bus.publish("crew-companion:fire")
+        bus.publish("crew-companion-clippo:fire")  # local-fork
 
     store = CompanionStore(data_dir, on_fire=announce_fire)
     await asyncio.to_thread(store.load)

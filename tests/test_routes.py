@@ -26,7 +26,7 @@ from backend import hooks, routes, runtime
 from backend.reminders import parse_iso, to_iso
 from backend.store import CompanionStore
 
-BASE = "/api/apps/crew-companion"
+BASE = "/api/apps/crew-companion-clippo"
 NOW = parse_iso("2026-07-31T14:00:00")
 NON_OWNER = "slack-allowlisted-2"
 
@@ -237,7 +237,7 @@ class TestOwnerGate:
             r = await client.post(
                 BASE + path,
                 json=body,
-                headers={"X-Test-User": "crew-companion", "X-Test-App": "crew-companion"},
+                headers={"X-Test-User": "crew-companion-clippo", "X-Test-App": "crew-companion-clippo"},
             )
             assert r.status == 403, f"app token reached {path}: HTTP {r.status}"
             assert (await r.json())["code"] == "owner_only"

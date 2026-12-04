@@ -1,7 +1,7 @@
 """HTTP routes for Crew Companion, as an installed app's ``backend.hooks.routes``.
 
 ``register_routes(ctx)`` returns structural route records (``_host.Route``), which
-the gateway's ``RouteRegistry`` serves under ``/api/apps/crew-companion/<path>``
+the gateway's ``RouteRegistry`` serves under ``/api/apps/crew-companion-clippo/<path>``
 while the app is enabled and deregisters on disable, so a disabled app answers
 404 with no check here. There is no second process, no loopback port and no proxy
 hop: the handlers run in the gateway process, as the built-in's did.
@@ -45,7 +45,7 @@ _MAX_RECURRENCE_MINUTES = 10 * 366 * 24 * 60
 # queue, so an unbounded text could push the store past its load cap and wedge every tick.
 _MAX_TEXT_CHARS = 500
 
-APP_NAME = "crew-companion"
+APP_NAME = "crew-companion-clippo"  # local-fork
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
 CtxHandler = Callable[[web.Request, Any], Awaitable[web.StreamResponse]]
 
@@ -566,7 +566,7 @@ def _read(handler: Handler) -> CtxHandler:
 
 
 def register_routes(ctx: Any) -> list[Route]:
-    """The routes the gateway's ``RouteRegistry`` serves under ``/api/apps/crew-companion``."""
+    """The routes the gateway's ``RouteRegistry`` serves under ``/api/apps/crew-companion-clippo``."""
     gallery = _require_appearances
     return [
         Route("GET", "/reminders", _read(_handle_reminders_get)),

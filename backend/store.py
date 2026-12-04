@@ -232,7 +232,7 @@ class CompanionStore:
         now: Callable[[], datetime] = lambda: datetime.now().astimezone(),
         on_fire: Callable[[], None] | None = None,
     ) -> None:
-        self._path = data_dir / "crew-companion-reminders.json"
+        self._path = data_dir / "crew-companion-clippo-reminders.json"  # local-fork
         self._rand = rand
         self._now = now
         # Called right after a fire is queued, so the overlay can be told instead of

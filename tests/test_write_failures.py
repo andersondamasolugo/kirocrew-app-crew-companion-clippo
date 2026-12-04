@@ -207,7 +207,7 @@ class TestNonFiniteStoredNumbersDoNotAbortStartup:
         OverflowError — which the restore's except clause did not catch, so a
         single corrupt row aborted the whole gateway startup. The row must be
         dropped and everything else load normally."""
-        path = tmp_path / "crew-companion-reminders.json"
+        path = tmp_path / "crew-companion-clippo-reminders.json"
         path.write_text(
             json.dumps(
                 {

@@ -166,13 +166,13 @@
       "manifest": {
         "configuration_1": "Kiro Crew Desktop에서 앱을 활성화한 뒤 해당 페이지에서 휴식 간격과 완료 알림을 설정하세요. 아바타는 컴패니언 Gallery에서 선택할 수 있습니다.",
         "description": "하루의 속도를 조절하도록 돕는 Kiro Crew의 데스크톱 컴패니언입니다. 휴식을 권하고, 일상적인 말로 설정한 리마인더를 기억하며, 재충전이 필요할 때 짧은 호흡 운동을 진행합니다. 세션이 끝나거나 실패하거나 승인이 필요할 때도 알려 줍니다.",
-        "display_name": "Crew Companion",
+        "display_name": "Crew Companion Clippo",
         "highlight_1": "물 마시기·스트레칭·먼 곳 보기 등 부드러운 휴식 알림을 원하는 간격으로",
         "highlight_2": "‘20분 뒤에 물 마시기’처럼 일상적인 말로 설정하는 리마인더",
         "highlight_3": "필요할 때 재충전할 수 있는 짧은 호흡 운동",
         "highlight_4": "세션이 끝나거나 실패하거나 승인이 필요할 때 알려 줍니다",
         "highlight_5": "교체 가능한 아바타로 데스크톱 위에 떠 있습니다",
-        "page_label": "Crew Companion",
+        "page_label": "Crew Companion Clippo",
         "use_case_1": "데스크톱 컴패니언에서 휴식 알림, 자연어 리마인더, 호흡 재정비, 세션 알림을 이용합니다."
       },
       "memories": {

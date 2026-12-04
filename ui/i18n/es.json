@@ -166,13 +166,13 @@
       "manifest": {
         "configuration_1": "Usa Kiro Crew Desktop, activa la app y configura en su página el intervalo de descanso y las notificaciones de finalización; los avatares se eligen en la Gallery del compañero.",
         "description": "Un acompañante de escritorio para Kiro Crew que te ayuda a marcar el ritmo de tu día: te recuerda tomar descansos, guarda los recordatorios que creas en lenguaje natural y hace un ejercicio corto de respiración cuando necesitas despejarte. También te avisa cuando una sesión termina, falla o necesita tu aprobación.",
-        "display_name": "Crew Companion",
+        "display_name": "Crew Companion Clippo",
         "highlight_1": "Avisos suaves para descansar — agua, estirarse, mirar a lo lejos — en el intervalo que elijas",
         "highlight_2": "Recordatorios que creas en lenguaje natural, como \"toma agua en 20 minutos\"",
         "highlight_3": "Un ejercicio corto de respiración para despejarte cuando lo necesitas",
         "highlight_4": "Te avisa cuando una sesión termina, falla o necesita tu aprobación",
         "highlight_5": "Flota en tu escritorio con un avatar intercambiable",
-        "page_label": "Crew Companion",
+        "page_label": "Crew Companion Clippo",
         "use_case_1": "Usa un compañero de escritorio para avisos de descanso, recordatorios en lenguaje sencillo, ejercicios de respiración y notificaciones de sesiones."
       },
       "memories": {

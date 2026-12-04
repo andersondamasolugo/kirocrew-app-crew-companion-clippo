@@ -228,7 +228,7 @@ describe('crew-companion/CrewCompanionPage — bringing the companion back', () 
     const cta = await offlinePage()
     fireEvent.click(cta)
     await waitFor(() =>
-      expect(apiPost).toHaveBeenCalledWith('/api/apps/crew-companion/window', { target: 'panel' }),
+      expect(apiPost).toHaveBeenCalledWith('/api/apps/crew-companion-clippo/window', { target: 'panel' }),
     )
     expect(notice()).toBe('')
   })
@@ -238,7 +238,7 @@ describe('crew-companion/CrewCompanionPage — bringing the companion back', () 
     // The first open fails (app switched off), enable succeeds, the retry lands.
     let opens = 0
     apiPost.mockImplementation((path: string) => {
-      if (path === '/api/apps/crew-companion/window') {
+      if (path === '/api/apps/crew-companion-clippo/window') {
         opens += 1
         return opens === 1 ? Promise.reject(new Error('zz-disabled')) : Promise.resolve({})
       }
@@ -246,14 +246,14 @@ describe('crew-companion/CrewCompanionPage — bringing the companion back', () 
     })
     fireEvent.click(cta)
     await waitFor(() => expect(opens).toBe(2))
-    expect(apiPost).toHaveBeenCalledWith('/api/apps/crew-companion/enable', {})
+    expect(apiPost).toHaveBeenCalledWith('/api/apps/crew-companion-clippo/enable', {})
     expect(notice()).toBe('')
   })
 
   it('reports the real reason when even enabling fails', async () => {
     const cta = await offlinePage()
     apiPost.mockImplementation((path: string) =>
-      path === '/api/apps/crew-companion/enable'
+      path === '/api/apps/crew-companion-clippo/enable'
         ? Promise.reject(new Error('zz-enable-broke'))
         : Promise.reject(new Error('zz-open-broke')),
     )

@@ -166,13 +166,13 @@
       "manifest": {
         "configuration_1": "使用 Kiro Crew 桌面端并启用应用，然后在页面上设置休息间隔和完成通知；伙伴形象可在 Gallery 中选择。",
         "description": "Kiro Crew 的桌面伙伴，帮你把一天过得有节奏。它会提醒你休息，记住你用自然语言设的提醒，在你需要放松时带你做一段简短呼吸练习。会话完成、失败或需要你确认时，它也会告诉你。",
-        "display_name": "Crew Companion",
+        "display_name": "Crew Companion Clippo",
         "highlight_1": "轻声提醒你休息 — 喝水、伸展、远眺 — 间隔由你设定",
         "highlight_2": "用自然语言设置提醒，比如“20 分钟后喝水”",
         "highlight_3": "需要放松时做一段简短的呼吸练习",
         "highlight_4": "会话完成、失败或需要你确认时会告诉你",
         "highlight_5": "浮在桌面上，形象可随时更换",
-        "page_label": "Crew Companion",
+        "page_label": "Crew Companion Clippo",
         "use_case_1": "使用桌面伙伴获取休息提醒、自然语言提醒、呼吸放松和会话通知。"
       },
       "memories": {

@@ -13,3 +13,6 @@ app-crons.json
 # pointed somewhere else by hand.
 *.raw.png
 *.webm
+
+# Dependencies installed by `npm ci` in ui/.
+node_modules/
