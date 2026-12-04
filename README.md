@@ -1,5 +1,8 @@
 # Crew Companion
 
+> **Fork `crew-companion-clippo`:** variante publicada como app aparte, con paseo autónomo y panel de notificaciones del Mac.
+> Qué cambia, cómo instalarla y cómo seguir a la original: [FORK.md](FORK.md).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.png">
   <img src="docs/media/hero-light.png" alt="The Crew Companion page in Kiro Crew: break nudges every 45 minutes, three upcoming reminders written in plain words, and the Memories card.">
