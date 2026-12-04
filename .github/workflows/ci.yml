@@ -87,23 +87,10 @@ jobs:
       - name: The committed bundles are the build output
         run: git status --porcelain -- dist && test -z "$(git status --porcelain -- dist)"
 
-  # Kiro Crew's shared internal-content gate, run on this repository's diffs.
-  # The two identifiers are KiroCrewCaptain org secrets; without them the scan
-  # fails with its reason, it never passes. A fork PR has no OIDC token, so it is
-  # skipped rather than failed.
-  internal-content-scan:
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
-    uses: kirodotdev/KiroCrew/.github/workflows/internal-content-scan.yml@a3fe54920e7a8db1afce9e9919a1fa4bf8227563
-    # Granted here: a reusable workflow's token is capped by the calling job.
-    permissions:
-      contents: read
-      id-token: write
-    # Named explicitly, never `secrets: inherit`.
-    secrets:
-      KIRO_RELEASE_GATE_ROLE_ARN: ${{ secrets.KIRO_RELEASE_GATE_ROLE_ARN }}
-      KIRO_RELEASE_GATE_BUCKET: ${{ secrets.KIRO_RELEASE_GATE_BUCKET }}
+  # The upstream org's internal-content-scan job is removed in this personal fork:
+  # it needs the KiroCrewCaptain org secrets KIRO_RELEASE_GATE_ROLE_ARN and
+  # KIRO_RELEASE_GATE_BUCKET and always fails without them. Restore it from
+  # upstream if this fork is ever contributed back to the org.
 
   # The mechanical half of CHECKLIST.md: required README sections, no template
   # placeholders, alt text on every image, and every referenced media file
