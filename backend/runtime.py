@@ -19,6 +19,8 @@ store: CompanionStore | None = None
 #: The gateway's appearance-pack library (``ctx.appearance_packs``), or None
 #: before startup and on a gateway without it.
 appearances: Any | None = None
+#: local-fork: the notifications monitor (``notifications.NotificationMonitor``), or None.
+notifier: Any | None = None
 
 
 def get_appearances() -> Any:
@@ -45,10 +47,11 @@ def get_store() -> CompanionStore | None:
 
 def reset_for_tests() -> None:
     """Drop the process-global runtime. Tests only."""
-    global store, appearances
+    global store, appearances, notifier  # local-fork
     if store is not None:
         store.stop()
     store = None
+    notifier = None  # local-fork: its poll task belongs to the test's own loop
     # The appearance library holds no timer, so there is nothing to stop, but it is
     # cleared so the next startup takes the handle from the context it is given then.
     appearances = None

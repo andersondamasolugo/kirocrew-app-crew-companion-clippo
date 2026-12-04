@@ -36,6 +36,14 @@ def fake_host(monkeypatch: pytest.MonkeyPatch) -> FakeHost:
 
 
 @pytest.fixture(autouse=True)
+def _no_real_notification_poller(monkeypatch: pytest.MonkeyPatch) -> None:
+    """local-fork: hooks must never start a poll of the real Dock in a test."""
+    from backend.notifications import NotificationMonitor
+
+    monkeypatch.setattr(NotificationMonitor, "start", lambda self: None)
+
+
+@pytest.fixture(autouse=True)
 def _clean_runtime() -> Iterator[None]:
     """No test may inherit another's process-global runtime."""
     hooks._reset_for_tests()
