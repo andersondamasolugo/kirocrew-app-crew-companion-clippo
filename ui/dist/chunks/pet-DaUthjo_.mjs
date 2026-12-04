@@ -1,6 +1,6 @@
-import { M as i18nT, S as PRESENCE_PATH, k as appFetch, y as PENDING_PATH } from "./constants-93N_XRfZ.mjs";
-import { n as IDLE_FIDGET_ANIMS, r as activeAnimFor, t as PetAvatar } from "./PetAvatar-DK7AvUhN.mjs";
-import { C as randomCelebrateProp, a as petBridge, i as hasCompanionBridge, n as useDocumentImeLatch, s as injectCss, t as WindowRoot } from "./WindowRoot--rgL_7Di.mjs";
+import { M as i18nT, S as PRESENCE_PATH, k as appFetch, y as PENDING_PATH } from "./constants-BNC0weMl.mjs";
+import { n as IDLE_FIDGET_ANIMS, r as activeAnimFor, t as PetAvatar } from "./PetAvatar-RzwggtF-.mjs";
+import { C as randomCelebrateProp, a as petBridge, i as hasCompanionBridge, n as useDocumentImeLatch, s as injectCss, t as WindowRoot } from "./WindowRoot-CCHK8J00.mjs";
 import { a as msUntilNextMidnight, c as walkTiltFor, i as effectiveAccessory, n as roamSettingsFromConfig, o as walkDirFor, r as useRoaming, s as walkDurationMs } from "./useRoaming-BdfCCw2j.mjs";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";

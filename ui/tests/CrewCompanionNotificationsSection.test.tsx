@@ -49,6 +49,21 @@ beforeEach(() => {
 })
 
 describe('NotificationsSection', () => {
+  it('marks a preset app with its own hint and lets the user mark it', async () => {
+    apiGet.mockResolvedValue(
+      payload({
+        apps: [{ app: 'Google Chat', count: 0, plus: false, seen: 0, interest: false, lastChange: 0, preset: true }],
+      }),
+    )
+    render(<NotificationsSection />)
+    const toggle = await screen.findByRole('switch', { name: 'Google Chat' })
+    expect(screen.getByText('Common app · no notifications yet')).toBeInTheDocument()
+    fireEvent.click(toggle)
+    await waitFor(() =>
+      expect(apiPost).toHaveBeenCalledWith(NOTIFICATIONS_INTEREST_PATH, { app: 'Google Chat', interest: true }),
+    )
+  })
+
   it('lists the apps and posts the closed interest body', async () => {
     apiGet.mockResolvedValue(payload())
     render(<NotificationsSection />)

@@ -292,6 +292,10 @@ class MonitorCase(unittest.TestCase):
     def apps(self) -> dict[str, dict[str, Any]]:
         return {a["app"]: a for a in self.monitor.panel_payload()["apps"]}
 
+    def real_apps(self) -> list[str]:
+        """The apps a source reported, without the preset rows."""
+        return [a for a, rec in self.apps().items() if not rec["preset"]]
+
 
 class TestChangeDetectionAndAlerts(MonitorCase):
     def test_a_new_badge_appears_in_the_list_and_history(self) -> None:
@@ -371,7 +375,7 @@ class TestPermissionsStatus(MonitorCase):
         self.poll()
         payload = self.monitor.panel_payload()
         self.assertEqual(payload["source"]["dock"], notifications.DOCK_DENIED)
-        self.assertEqual(payload["apps"], [])
+        self.assertEqual([a for a in payload["apps"] if not a["preset"]], [])
         self.assertEqual(payload["permissions"]["accessibility"], permissions.MISSING)
         self.assertNotIn("settingsUrls", payload["permissions"])
 
@@ -478,7 +482,7 @@ class TestRetentionAndPersistence(MonitorCase):
     def test_a_damaged_file_starts_empty(self) -> None:
         (self.dir / notifications.FILE_NAME).write_text("{not json")
         self.monitor.load()
-        self.assertEqual(self.monitor.panel_payload()["apps"], [])
+        self.assertEqual(self.real_apps(), [])
 
 
 class TestConfigValidation(unittest.TestCase):
@@ -610,7 +614,7 @@ class TestReviewFixes(MonitorCase):
         conn.close()
         self.ax, self.fda = permissions.MISSING, permissions.GRANTED
         self.poll()
-        self.assertEqual(list(self.apps()), ["com.ok.app"])
+        self.assertEqual(self.real_apps(), ["com.ok.app"])
 
     def test_a3_nothing_changed_means_nothing_is_written(self) -> None:
         self.dock = [("Mail", "3")]
@@ -653,3 +657,185 @@ class TestNoShellAnywhere(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ── source C: banners ───────────────────────────────────────────────────────
+
+from backend import nc_banners  # noqa: E402
+
+
+def alert(*texts: str, label: str | None = None) -> dict[str, Any]:
+    node: dict[str, Any] = {
+        "AXSubrole": "AXNotificationCenterAlert",
+        "AXChildren": [{"AXRole": "AXStaticText", "AXValue": t} for t in texts]
+        + [{"AXRole": "AXImage"}],
+    }
+    if label:
+        node["AXDescription"] = label
+    return node
+
+
+def nc_tree(*alerts: dict[str, Any]) -> dict[str, Any]:
+    window = {"AXChildren": [{"AXRole": "AXGroup", "AXChildren": [{"AXRole": "AXScrollArea", "AXChildren": list(alerts)}]}]}
+    other = {"AXChildren": [{"AXRole": "AXGroup", "AXChildren": [{"AXRole": "AXStaticText", "AXValue": "widget"}]}]}
+    return {"root": {"AXWindows": [window, other]}}
+
+
+class TestBannerParsing(unittest.TestCase):
+    def read(self, *alerts: dict[str, Any]) -> list[nc_banners.Banner]:
+        ax = FakeAx(nc_tree(*alerts))
+        found = nc_banners.read_banners(ax, 1)
+        self.assertEqual(len(ax.created), len(ax.released))
+        return found
+
+    def test_a_pwa_banner_maps_its_site_to_the_app(self) -> None:
+        self.assertEqual(
+            self.read(alert("Ana", "chat.google.com", "hola")),
+            [nc_banners.Banner("Google Chat", "Ana", "hola")],
+        )
+
+    def test_a_banner_without_subtitle_uses_the_app_label(self) -> None:
+        self.assertEqual(
+            self.read(alert("Ana", "hola", label="Mail")), [nc_banners.Banner("Mail", "Ana", "hola")]
+        )
+
+    def test_stacked_banners_and_texts_outside_an_alert_are_handled(self) -> None:
+        found = self.read(alert("A", "chat.google.com", "1"), alert("B", "web.whatsapp.com", "2"))
+        self.assertEqual([b.app for b in found], ["Google Chat", "WhatsApp"])
+
+    def test_unreadable_or_unlabelled_banners_are_skipped(self) -> None:
+        self.assertEqual(self.read(alert("only one text")), [])
+        self.assertEqual(self.read(alert("Ana", "example.org", "hola")), [])
+
+    def test_title_and_body_are_trimmed(self) -> None:
+        banner = self.read(alert("t" * 500, "chat.google.com", "b" * 900))[0]
+        self.assertEqual((len(banner.title), len(banner.body)), (120, 300))
+
+    def test_the_key_hides_the_text_and_changes_with_the_minute(self) -> None:
+        b = nc_banners.Banner("Google Chat", "Ana", "secreto")
+        self.assertNotIn("secreto", nc_banners.banner_key(b, 1))
+        self.assertNotEqual(nc_banners.banner_key(b, 1), nc_banners.banner_key(b, 2))
+
+    def test_nc_pid_uses_a_fixed_argv_without_a_shell(self) -> None:
+        calls: list[Any] = []
+
+        def run(argv: list[str], **kw: Any) -> Any:
+            calls.append((argv, kw))
+            return type("R", (), {"stdout": "123\n"})()
+
+        self.assertEqual(nc_banners.nc_pid(run), 123)
+        self.assertEqual(calls[0][0][1:], ["-x", "NotificationCenter"])
+        self.assertFalse(calls[0][1]["shell"])
+
+
+class TestBannerMonitor(MonitorCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.banners: list[nc_banners.Banner] = []
+        self.banner_error: Exception | None = None
+        self.reads = 0
+        self.monitor = NotificationMonitor(
+            self.dir,
+            self.alerts.append,
+            read_dock=self._read_dock,
+            read_banners=self._read_banners,
+            db_path=self.dir / "db",
+            ax_state=lambda: self.ax,
+            fda_state=lambda _path: self.fda,
+            now=self.clock,
+        )
+        self.chat = nc_banners.Banner("Google Chat", "Ana", "hola")
+
+    def _read_banners(self) -> list[nc_banners.Banner]:
+        self.reads += 1
+        if self.banner_error is not None:
+            raise self.banner_error
+        return list(self.banners)
+
+    def arm(self) -> None:
+        self.monitor.refresh_permissions()
+        self.monitor.update_config({"showContent": True})
+        self.assertTrue(self.monitor.set_interest("Google Chat", True))
+
+    def banner_poll(self, advance: float = 1.0) -> None:
+        self.clock.t += advance
+        self.monitor.poll_banners_once()
+
+    def test_presets_are_listed_with_count_zero_and_no_interest(self) -> None:
+        apps = self.apps()
+        for name in ("Google Chat", "WhatsApp", "Microsoft Teams", "Mail", "Slack", "Outlook"):
+            self.assertEqual((apps[name]["count"], apps[name]["interest"], apps[name]["preset"]), (0, False, True))
+
+    def test_a_preset_becomes_a_real_row_when_the_dock_reports_it(self) -> None:
+        self.dock = [("Mail", "2")]
+        self.poll()
+        self.assertEqual((self.apps()["Mail"]["count"], self.apps()["Mail"]["preset"]), (2, False))
+
+    def test_nothing_is_read_without_content_or_interest_or_permission(self) -> None:
+        self.banners = [self.chat]
+        self.monitor.refresh_permissions()
+        self.banner_poll()
+        self.monitor.update_config({"showContent": True})
+        self.banner_poll()
+        self.monitor.set_interest("Google Chat", True)
+        self.ax = permissions.MISSING
+        self.monitor.refresh_permissions()
+        self.banner_poll()
+        self.assertEqual((self.reads, self.alerts), (0, []))
+
+    def test_a_new_banner_alerts_with_sender_and_text_and_is_stored(self) -> None:
+        self.arm()
+        self.banners = [self.chat]
+        self.banner_poll()
+        self.assertEqual(self.alerts, ["Ana: hola"])
+        hist = self.monitor.panel_payload(include_content=True)["history"]
+        self.assertEqual((hist[0]["title"], hist[0]["body"]), ("Ana", "hola"))
+
+    def test_the_same_banner_on_screen_does_not_repeat_even_across_a_minute(self) -> None:
+        self.arm()
+        self.banners = [self.chat]
+        for _ in range(4):
+            self.banner_poll(10)
+        self.assertEqual(self.alerts, ["Ana: hola"])
+
+    def test_an_app_not_marked_never_alerts(self) -> None:
+        self.arm()
+        self.monitor.set_interest("Google Chat", False)
+        self.banners = [self.chat]
+        self.banner_poll()
+        self.assertEqual(self.alerts, [])
+
+    def test_the_rate_limit_still_applies_per_app(self) -> None:
+        self.arm()
+        self.banners = [self.chat]
+        self.banner_poll()
+        self.banners = [nc_banners.Banner("Google Chat", "Beto", "otro")]
+        self.banner_poll(5)
+        self.assertEqual(self.alerts, ["Ana: hola"])
+        self.banners = [nc_banners.Banner("Google Chat", "Cris", "tercero")]
+        self.banner_poll(30)
+        self.assertEqual(self.alerts, ["Ana: hola", "Cris: tercero"])
+
+    def test_content_is_owner_only_and_erased_when_content_goes_off(self) -> None:
+        self.arm()
+        self.banners = [self.chat]
+        self.banner_poll()
+        self.assertNotIn("title", self.monitor.panel_payload(include_content=False)["history"][0])
+        self.monitor.update_config({"showContent": False})
+        self.assertNotIn("Ana", (self.dir / notifications.FILE_NAME).read_text())
+
+    def test_nothing_is_logged_with_content_and_a_failure_is_class_only(self) -> None:
+        self.arm()
+        self.banners = [self.chat]
+        self.banner_error = RuntimeError("Ana hola")
+        with self.assertLogs("backend.notifications", level="WARNING") as logs:
+            self.banner_poll()
+        self.assertNotIn("Ana", "\n".join(logs.output))
+        self.assertIn("RuntimeError", "\n".join(logs.output))
+        self.assertEqual(self.monitor.panel_payload()["source"]["banners"], "error")
+
+    def test_banner_poll_range_is_validated(self) -> None:
+        self.assertEqual(self.monitor.update_config({"bannerPollSec": 3})["bannerPollSec"], 3)
+        for bad in (0, 6, True):
+            with self.assertRaises(notifications.ConfigError):
+                self.monitor.update_config({"bannerPollSec": bad})
