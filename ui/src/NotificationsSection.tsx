@@ -136,10 +136,14 @@ export default function NotificationsSection() {
           <ToggleRow
             key={a.app}
             label={a.app}
-            hint={i18nT('apps.crewCompanion.notifications.row_hint', {
-              count: a.plus ? `${a.count}+` : a.count,
-              time: whenText(a.lastChange),
-            })}
+            hint={
+              a.preset && a.count === 0
+                ? i18nT('apps.crewCompanion.notifications.preset_hint')
+                : i18nT('apps.crewCompanion.notifications.row_hint', {
+                    count: a.plus ? `${a.count}+` : a.count,
+                    time: whenText(a.lastChange),
+                  })
+            }
             on={a.interest}
             disabled={busy}
             onChange={(v) => {

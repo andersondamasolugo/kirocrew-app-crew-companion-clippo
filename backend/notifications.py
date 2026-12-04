@@ -2,10 +2,14 @@
 
 local-fork: this module does not exist upstream. Standard library only.
 
-It polls two sources and keeps, per app, a count, a last-change time and an
+It polls three sources and keeps, per app, a count, a last-change time and an
 ``interest`` flag the user sets:
 
 - source A, the Dock badges (``dock_ax``, Accessibility permission);
+- source C, the visible banners of Notification Center (``nc_banners``, Accessibility
+  permission, own 1 s loop, only with "show content" on and an app marked as interest):
+  a new banner of an interest app raises a bubble "<sender>: <text>" and is stored in
+  the history, even when the Dock count did not change. The Dock stays the fallback;
 - source B, Notification Center's database (``notif_db``, Full Disk Access). B is OFF
   by default. When the user turns on "show content" it also records the title and
   body of new notifications (trimmed). B's per-app badge counts stand in for A only
@@ -13,8 +17,8 @@ It polls two sources and keeps, per app, a count, a last-change time and an
   bundle id under B, so the two namespaces are not merged. [SUPUESTO]
 
 Only apps with ``interest`` raise a bubble, through ``CompanionStore.queue_external``,
-at most once per app every 30 s and only when the count went up. The bubble says the
-app name and the count, never the content.
+at most once per app every 30 s and only when the count went up. The count bubble says the
+app name and the count; only a banner bubble (source C, owner opted in) has content.
 
 Privacy: nothing here logs an app name, a count or any notification text. Errors are
 logged as their class name only. Nothing is sent anywhere. History lives in
@@ -35,17 +39,21 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import dock_ax, notif_db, permissions
+from . import dock_ax, nc_banners, notif_db, permissions
 
 logger = logging.getLogger(__name__)
 
 FILE_NAME = "notifications.json"
 ALERT_GAP_SECONDS = 30.0
 POLL_RANGE = (3, 60)
+BANNER_POLL_RANGE = (1, 5)
+BANNER_SEEN_SECONDS = 20.0
+PRESET_APPS = ("Google Chat", "WhatsApp", "Microsoft Teams", "Mail", "Slack", "Outlook")
 RETENTION_MAX_RANGE = (20, 1000)
 RETENTION_HOURS_RANGE = (1, 168)
 DEFAULTS: dict[str, Any] = {
     "pollSec": 5,
+    "bannerPollSec": 1,
     "retentionMax": 200,
     "retentionHours": 72,
     "showContent": False,
@@ -87,6 +95,7 @@ def validate_config(patch: Any) -> dict[str, Any]:
         raise ConfigError("unknown config keys", "unknown_keys")
     ranges = {
         "pollSec": POLL_RANGE,
+        "bannerPollSec": BANNER_POLL_RANGE,
         "retentionMax": RETENTION_MAX_RANGE,
         "retentionHours": RETENTION_HOURS_RANGE,
     }
@@ -112,6 +121,7 @@ class NotificationMonitor:
         queue_external: Callable[[str], None],
         *,
         read_dock: Callable[[], list[tuple[str, str]]] = dock_ax.read_dock_badges,
+        read_banners: Callable[[], list[nc_banners.Banner]] = nc_banners.read_visible_banners,
         db_path: Path = notif_db.DB_PATH,
         ax_state: Callable[[], str] = permissions.accessibility_state,
         fda_state: Callable[[Path], str] = permissions.full_disk_access_state,
@@ -120,6 +130,9 @@ class NotificationMonitor:
         self._path = Path(data_dir) / FILE_NAME
         self._queue = queue_external
         self._read_dock = read_dock
+        self._read_banners = read_banners
+        self._banners_seen: dict[str, float] = {}
+        self._banner_task: asyncio.Task[None] | None = None
         self._db_path = db_path
         self._ax_state = ax_state
         self._fda_state = fda_state
@@ -129,10 +142,17 @@ class NotificationMonitor:
         self._apps: dict[str, dict[str, Any]] = {}
         self._history: list[dict[str, Any]] = []
         self._last_rec_id: int | None = None
-        self._status = {"dock": DOCK_UNAVAILABLE, "db": DB_OFF}
+        self._status = {"dock": DOCK_UNAVAILABLE, "db": DB_OFF, "banners": DB_OFF}
         self._perms = {"accessibility": permissions.UNKNOWN, "fullDiskAccess": permissions.UNKNOWN}
         self._task: asyncio.Task[None] | None = None
         self._loaded = False
+        self._ensure_presets()
+
+    def _ensure_presets(self) -> None:
+        """Common apps the user can mark before their first notification (count 0)."""
+        with self._lock:
+            for name in PRESET_APPS:
+                self._apps.setdefault(name, _app_from_dict({"src": "preset"}))
 
     # ── persistence ─────────────────────────────────────────────────────────
 
@@ -211,7 +231,7 @@ class NotificationMonitor:
         # source that answered, so a switch of source never reads as a drop or a rise.
         source = "dock" if dock == DOCK_OK else "db" if use_badges and db == DB_OK else None
         with self._lock:
-            self._status = {"dock": dock, "db": db}
+            self._status = {**self._status, "dock": dock, "db": db}
             changed = content_changed
             if source is not None:
                 changed = self._apply_counts(counts, plus, source) or changed
@@ -314,6 +334,8 @@ class NotificationMonitor:
                     continue
                 app = self._apps[name] = _app_from_dict({"src": source})
                 changed = True
+            elif app["src"] == "preset":
+                app["src"] = source  # the real source now reports this app
             elif app["src"] != source:
                 continue
             is_plus = name in plus
@@ -334,9 +356,79 @@ class NotificationMonitor:
                 self._raise_bubble(name, new)
         return changed
 
-    def _raise_bubble(self, name: str, count: int) -> None:
+    # ── source C: banners ───────────────────────────────────────────────────
+
+    def banners_wanted(self) -> bool:
+        """Read banners only with content on, Accessibility granted and an interest app."""
+        with self._lock:
+            return (
+                bool(self._config["showContent"])
+                and self._perms["accessibility"] == permissions.GRANTED
+                and any(a["interest"] for a in self._apps.values())
+            )
+
+    def poll_banners_once(self) -> None:
+        """One pass over the visible banners. Blocking: call it from a thread."""
+        if not self.banners_wanted():
+            with self._lock:
+                self._banners_seen.clear()
+                self._status = {**self._status, "banners": DB_OFF}
+            return
         try:
-            self._queue(f"{name}: {count}")
+            banners = self._read_banners()
+            status = DB_OK
+        except dock_ax.AxDenied:
+            banners, status = [], DOCK_DENIED
+        except dock_ax.AxUnavailable:
+            banners, status = [], DOCK_UNAVAILABLE
+        except Exception as exc:  # noqa: BLE001 — a source failure must not stop the loop
+            logger.warning("crew-companion: banner source failed (%s)", type(exc).__name__)
+            banners, status = [], DOCK_ERROR
+        with self._lock:
+            self._status = {**self._status, "banners": status}
+            if self._ingest_banners(banners) and self._config["showContent"]:
+                self._trim_locked()
+                self._try_save_locked()
+
+    def _ingest_banners(self, banners: list[nc_banners.Banner]) -> bool:
+        """Store and announce new banners; True when history changed. Lock held."""
+        now = self._now()
+        minute = int(now // 60)
+        fresh = False
+        for banner in banners:
+            key = nc_banners.banner_key(banner, minute)
+            # A banner stays on screen for several polls and can span a minute edge,
+            # so the same text is "new" again only after it has been gone a while.
+            alt = nc_banners.banner_key(banner, minute - 1)
+            last = max(self._banners_seen.get(key, 0.0), self._banners_seen.get(alt, 0.0))
+            self._banners_seen[key] = now
+            if last and now - last < BANNER_SEEN_SECONDS:
+                continue
+            fresh = self._store_banner(banner, now) or fresh
+        self._banners_seen = {
+            k: t for k, t in self._banners_seen.items() if now - t < BANNER_SEEN_SECONDS * 6
+        }
+        return fresh
+
+    def _store_banner(self, banner: nc_banners.Banner, now: float) -> bool:
+        app = self._apps.get(banner.app)
+        if app is None or not app["interest"]:
+            return False
+        self._history.append(
+            {"app": banner.app, "count": None, "at": now, "title": banner.title, "body": banner.body}
+        )
+        if now - app["lastAlert"] >= ALERT_GAP_SECONDS:
+            app["lastAlert"] = now
+            text = f"{banner.title}: {banner.body}" if banner.title else banner.body
+            self._raise_text(text)
+        return True
+
+    def _raise_bubble(self, name: str, count: int) -> None:
+        self._raise_text(f"{name}: {count}")
+
+    def _raise_text(self, text: str) -> None:
+        try:
+            self._queue(text)
         except Exception as exc:  # noqa: BLE001 — a bubble failure must not stop the poll
             logger.warning("crew-companion: could not queue a bubble (%s)", type(exc).__name__)
 
@@ -409,6 +501,7 @@ class NotificationMonitor:
                 for h in self._history:
                     h["title"] = h["body"] = None
                 self._last_rec_id = None
+                self._banners_seen.clear()
             self._trim_locked()
             self._try_save_locked()
             return dict(self._config)
@@ -419,17 +512,20 @@ class NotificationMonitor:
         """Start the poll loop on the running event loop. Idempotent; macOS only."""
         if sys.platform != "darwin" or (self._task is not None and not self._task.done()):
             return
-        self._task = asyncio.get_running_loop().create_task(self._run())
+        loop = asyncio.get_running_loop()
+        self._task = loop.create_task(self._run())
+        self._banner_task = loop.create_task(self._run_banners())
 
     async def stop(self) -> None:
         """Stop the loop and wait for it."""
-        task, self._task = self._task, None
-        if task is not None:
-            task.cancel()
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
+        tasks, self._task, self._banner_task = [self._task, self._banner_task], None, None
+        for task in tasks:
+            if task is not None:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
 
     async def _run(self) -> None:
         await asyncio.to_thread(self.load)
@@ -440,6 +536,14 @@ class NotificationMonitor:
                 logger.warning("crew-companion: notifications poll failed (%s)", type(exc).__name__)
             await asyncio.sleep(self._config["pollSec"])
 
+    async def _run_banners(self) -> None:
+        while True:
+            try:
+                await asyncio.to_thread(self.poll_banners_once)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("crew-companion: banner poll failed (%s)", type(exc).__name__)
+            await asyncio.sleep(self._config["bannerPollSec"])
+
 
 def _app_from_dict(rec: dict[str, Any]) -> dict[str, Any]:
     def num(key: str) -> float:
@@ -449,7 +553,7 @@ def _app_from_dict(rec: dict[str, Any]) -> dict[str, Any]:
     count = rec.get("count")
     seen = rec.get("seen")
     return {
-        "src": rec.get("src") if rec.get("src") in ("dock", "db") else "dock",
+        "src": rec.get("src") if rec.get("src") in ("dock", "db", "preset") else "dock",
         "plus": rec.get("plus") is True,
         "count": count if isinstance(count, int) and not isinstance(count, bool) else 0,
         "seen": seen if isinstance(seen, int) and not isinstance(seen, bool) else 0,
@@ -471,6 +575,7 @@ def _app_view(name: str, rec: dict[str, Any]) -> dict[str, Any]:
         "seen": rec["seen"],
         "interest": rec["interest"],
         "lastChange": rec["lastChange"],
+        "preset": rec["src"] == "preset",
     }
 
 

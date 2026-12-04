@@ -119,6 +119,8 @@ export interface NotificationApp {
   interest: boolean
   /** Unix seconds of the last count change. */
   lastChange: number
+  /** A common app listed before its first notification (count 0). */
+  preset?: boolean
 }
 
 export interface NotificationHistoryEntry {
@@ -136,7 +138,7 @@ export interface NotificationsPayload {
     prompted: boolean
   }
   source: { dock: string; db: string }
-  config: { pollSec: number; retentionMax: number; retentionHours: number; showContent: boolean }
+  config: { pollSec: number; bannerPollSec?: number; retentionMax: number; retentionHours: number; showContent: boolean }
   apps: NotificationApp[]
   history: NotificationHistoryEntry[]
 }

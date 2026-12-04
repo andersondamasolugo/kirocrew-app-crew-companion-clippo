@@ -28,7 +28,7 @@ _PGREP = "/usr/bin/pgrep"
 _APPSVC_PATH = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
 _CF_PATH = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
 _UTF8 = 0x08000100  # kCFStringEncodingUTF8
-_BUF = 512
+_BUF = 2048  # a 300-character banner body can need 1200 UTF-8 bytes
 _BADGE_NUMBER = re.compile(r"^(\d{1,4})(\+?)$")
 _MAX_NAME = 80
 
