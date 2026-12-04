@@ -40,25 +40,48 @@ var ROAM_GESTURES = [
 		prop: "partyhat"
 	},
 	{
+		id: "santahat",
+		holdMs: 5e3,
+		prop: "santahat",
+		christmasWeight: 4
+	},
+	{
 		id: "sleepy",
 		holdMs: 4e3,
 		nightOnly: true
 	}
 ];
+/** True from 1 December to 6 January (Epiphany), inclusive, in local time. */
+function isChristmasSeason(date) {
+	const month = date.getMonth();
+	return month === 11 || month === 0 && date.getDate() <= 6;
+}
+/** How often a gesture is picked relative to the others on *date*. */
+function gestureWeight(gesture, date) {
+	return gesture.christmasWeight !== void 0 && isChristmasSeason(date) ? gesture.christmasWeight : 1;
+}
 /** The gestures allowed in this situation. */
 function eligibleGestures({ night, isDefaultPack, hasSavedProp }) {
 	if (!isDefaultPack) return [];
 	return ROAM_GESTURES.filter((g) => (!g.nightOnly || night) && !(g.prop && hasSavedProp));
 }
 /**
-* Decide what to do on arrival: `null` for nothing, else one eligible gesture.
-* Consumes one random number for the chance and one for the choice.
+* Decide what to do on arrival: `null` for nothing, else one eligible gesture,
+* chosen by weight (`gestureWeight`). Consumes one random number for the chance and
+* one for the choice.
 */
 function pickGesture(input) {
 	const pool = eligibleGestures(input);
 	if (pool.length === 0) return null;
 	if (input.rand() >= .35) return null;
-	return pool[Math.min(pool.length - 1, Math.floor(input.rand() * pool.length))];
+	const date = input.date ?? /* @__PURE__ */ new Date();
+	const weights = pool.map((g) => gestureWeight(g, date));
+	let pick = input.rand() * weights.reduce((sum, w) => sum + w, 0);
+	for (let i = 0; i < pool.length; i++) {
+		pick -= weights[i];
+		if (pick < 0) return pool[i];
+	}
+	return pool[pool.length - 1];
 }
 var ROAM_MAX_SEC = 3600;
 var JITTER = .3;
