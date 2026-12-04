@@ -5,6 +5,7 @@
  * local-fork: this file does not exist upstream.
  */
 import type { GhostAccessory } from './ghostAccessories'
+import { seasonalAccessory } from './seasonalAccessory'
 
 /** Chance that an arrival plays a gesture at all. */
 export const ARRIVAL_GESTURE_CHANCE = 0.35
@@ -42,10 +43,9 @@ export interface PickGestureInput {
   date?: Date
 }
 
-/** True from 1 December to 6 January (Epiphany), inclusive, in local time. */
+/** True all of December, in local time: the same window the ghost wears the hat on its own. */
 export function isChristmasSeason(date: Date): boolean {
-  const month = date.getMonth()
-  return month === 11 || (month === 0 && date.getDate() <= 6)
+  return seasonalAccessory(date) === 'santahat'
 }
 
 /** How often a gesture is picked relative to the others on *date*. */

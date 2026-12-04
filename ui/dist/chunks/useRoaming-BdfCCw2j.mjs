@@ -19,6 +19,23 @@ function walkDurationMs(fromX, fromY, toX, toY) {
 	const dist = Math.hypot(toX - fromX, toY - fromY);
 	return Math.max(800, dist * 6);
 }
+// src/seasonalAccessory.ts
+var DECEMBER = 11;
+/** The Santa hat all of December (local time); nothing from 1 January 00:00. */
+function seasonalAccessory(now) {
+	return now.getMonth() === DECEMBER ? "santahat" : null;
+}
+/**
+* What the ghost wears: a temporary prop (celebration or roaming gesture) first,
+* then the one the user picked, then the seasonal one, else none.
+*/
+function effectiveAccessory(celebrateProp, savedProp, now) {
+	return celebrateProp ?? (savedProp !== "none" ? savedProp : seasonalAccessory(now)) ?? "none";
+}
+/** Milliseconds from *now* to the next local midnight, when the season can change. */
+function msUntilNextMidnight(now) {
+	return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
+}
 var ROAM_GESTURES = [
 	{
 		id: "sunglasses",
@@ -51,10 +68,9 @@ var ROAM_GESTURES = [
 		nightOnly: true
 	}
 ];
-/** True from 1 December to 6 January (Epiphany), inclusive, in local time. */
+/** True all of December, in local time: the same window the ghost wears the hat on its own. */
 function isChristmasSeason(date) {
-	const month = date.getMonth();
-	return month === 11 || month === 0 && date.getDate() <= 6;
+	return seasonalAccessory(date) === "santahat";
 }
 /** How often a gesture is picked relative to the others on *date*. */
 function gestureWeight(gesture, date) {
@@ -225,4 +241,4 @@ function useRoaming(opts) {
 		}
 	}, [opts.isWalking]);
 }
-export { walkDurationMs as a, walkDirFor as i, roamSettingsFromConfig as n, walkTiltFor as o, useRoaming as r, ROAM_MAX_SEC as t };
+export { msUntilNextMidnight as a, walkTiltFor as c, effectiveAccessory as i, roamSettingsFromConfig as n, walkDirFor as o, useRoaming as r, walkDurationMs as s, ROAM_MAX_SEC as t };

@@ -1,7 +1,7 @@
 import { M as i18nT, S as PRESENCE_PATH, k as appFetch, y as PENDING_PATH } from "./constants-93N_XRfZ.mjs";
 import { n as IDLE_FIDGET_ANIMS, r as activeAnimFor, t as PetAvatar } from "./PetAvatar-DK7AvUhN.mjs";
 import { C as randomCelebrateProp, a as petBridge, i as hasCompanionBridge, n as useDocumentImeLatch, s as injectCss, t as WindowRoot } from "./WindowRoot--rgL_7Di.mjs";
-import { a as walkDurationMs, i as walkDirFor, n as roamSettingsFromConfig, o as walkTiltFor, r as useRoaming } from "./useRoaming-B6jti4Uj.mjs";
+import { a as msUntilNextMidnight, c as walkTiltFor, i as effectiveAccessory, n as roamSettingsFromConfig, o as walkDirFor, r as useRoaming, s as walkDurationMs } from "./useRoaming-BdfCCw2j.mjs";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -2436,6 +2436,11 @@ function Companion() {
 	/** A prop worn only for the length of a celebration; overlays the saved one. */
 	const [celebrateProp, setCelebrateProp] = useState(null);
 	const celebrateTimerRef = useRef(null);
+	const [today, setToday] = useState(() => /* @__PURE__ */ new Date());
+	useEffect(() => {
+		const t = window.setTimeout(() => setToday(/* @__PURE__ */ new Date()), msUntilNextMidnight(today) + 1e3);
+		return () => window.clearTimeout(t);
+	}, [today]);
 	/**
 	* The live poll, exposed so the backend's fire doorbell can run it at once.
 	*
@@ -2979,7 +2984,7 @@ function Companion() {
 						clipName: petState === "idle" ? activeClip : void 0,
 						trackCursor: true,
 						flipX: facingRight,
-						accessory: celebrateProp ?? savedProp
+						accessory: effectiveAccessory(celebrateProp, savedProp, today)
 					})
 				})
 			}) : null

@@ -75,12 +75,12 @@ describe('the Santa hat gesture', () => {
     expect(santa.holdMs).toBe(5_000)
   })
 
-  it('treats 1 December to 6 January as the Christmas season', () => {
-    expect(isChristmasSeason(new Date(2026, 10, 30))).toBe(false)
-    expect(isChristmasSeason(new Date(2026, 11, 1))).toBe(true)
-    expect(isChristmasSeason(new Date(2026, 11, 31))).toBe(true)
-    expect(isChristmasSeason(new Date(2027, 0, 6))).toBe(true)
-    expect(isChristmasSeason(new Date(2027, 0, 7))).toBe(false)
+  it('treats all of December, and only December, as the Christmas season', () => {
+    expect(isChristmasSeason(new Date(2026, 10, 30, 23, 59))).toBe(false)
+    expect(isChristmasSeason(new Date(2026, 11, 1, 0, 0))).toBe(true)
+    expect(isChristmasSeason(new Date(2026, 11, 31, 23, 59))).toBe(true)
+    expect(isChristmasSeason(new Date(2027, 0, 1, 0, 0))).toBe(false)
+    expect(isChristmasSeason(new Date(2027, 0, 6))).toBe(false)
   })
 
   it('weighs more in the season and normal otherwise; other gestures never change', () => {
