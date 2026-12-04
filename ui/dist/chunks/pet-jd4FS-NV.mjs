@@ -1,7 +1,7 @@
-import { M as i18nT, S as PRESENCE_PATH, k as appFetch, y as PENDING_PATH } from "./constants-BqRaQz7l.mjs";
-import { n as IDLE_FIDGET_ANIMS, r as activeAnimFor, t as PetAvatar } from "./PetAvatar-DEp3TaKe.mjs";
-import { C as randomCelebrateProp, a as petBridge, i as hasCompanionBridge, n as useDocumentImeLatch, s as injectCss, t as WindowRoot } from "./WindowRoot-DSUbhE2P.mjs";
-import { a as walkDurationMs, i as walkDirFor, n as roamSettingsFromConfig, o as walkTiltFor, r as useRoaming } from "./useRoaming-BRvhOywi.mjs";
+import { M as i18nT, S as PRESENCE_PATH, k as appFetch, y as PENDING_PATH } from "./constants-93N_XRfZ.mjs";
+import { n as IDLE_FIDGET_ANIMS, r as activeAnimFor, t as PetAvatar } from "./PetAvatar-DK7AvUhN.mjs";
+import { C as randomCelebrateProp, a as petBridge, i as hasCompanionBridge, n as useDocumentImeLatch, s as injectCss, t as WindowRoot } from "./WindowRoot--rgL_7Di.mjs";
+import { a as walkDurationMs, i as walkDirFor, n as roamSettingsFromConfig, o as walkTiltFor, r as useRoaming } from "./useRoaming-B6jti4Uj.mjs";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
