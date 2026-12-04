@@ -463,7 +463,8 @@ class TestRetentionAndPersistence(MonitorCase):
         again.load()
         self.assertTrue(again.panel_payload()["apps"][0]["interest"])
         path = self.dir / notifications.FILE_NAME
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        if sys.platform != "win32":  # Windows has no owner-only permission bit
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         self.assertEqual(json.loads(path.read_text())["apps"]["Mail"]["count"], 3)
 
     def test_clear_history_and_mark_read(self) -> None:
